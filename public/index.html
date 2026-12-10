@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaloriQ — Diário Alimentar, Metas e Hidratação</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-logo" aria-hidden="true">🥑</span>
+          <div>
+            <h1 class="brand-title">CaloriQ</h1>
+            <p class="brand-subtitle">Diário alimentar inteligente</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="date-nav" aria-label="Selecionar data do diário">
+            <button type="button" id="prevDayBtn" class="btn-icon" title="Dia anterior" aria-label="Dia anterior">‹</button>
+            <input type="date" id="selectedDateInput" class="date-input" aria-label="Data selecionada" />
+            <button type="button" id="nextDayBtn" class="btn-icon" title="Próximo dia" aria-label="Próximo dia">›</button>
+          </div>
+
+          <span id="aiModeBadge" class="status-pill status-demo" title="Status do provedor de IA">
+            Modo Demonstração
+          </span>
+
+          <button type="button" id="openProfileBtn" class="profile-pill" title="Editar perfil">
+            <span id="headerAvatar" class="avatar-badge">🥗</span>
+            <span class="profile-pill-text">
+              <strong id="headerUserName">Visitante CaloriQ</strong>
+              <small id="headerUserWeight">70 kg</small>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Aviso clínico obrigatório (RNF03) -->
+    <div class="disclaimer-bar" role="note">
+      <span class="disclaimer-icon" aria-hidden="true">ℹ️</span>
+      <p>
+        <strong>Aviso importante:</strong> As estimativas nutricionais e respostas deste aplicativo são aproximações educativas e <strong>não substituem avaliação ou orientação médica ou nutricional clínica</strong>.
+      </p>
+    </div>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+      <!-- Resumo de Metas + Hidratação -->
+      <section class="summary-grid" aria-label="Resumo diário">
+        <!-- Card de Metas Calóricas e Macros -->
+        <article class="card goals-card">
+          <div class="card-header">
+            <div>
+              <h2>Resumo de Metas</h2>
+              <p class="card-caption" id="goalsDateCaption">Consumo de hoje</p>
+            </div>
+            <button type="button" id="openGoalsBtn" class="btn btn-secondary btn-sm">
+              ⚙️ Editar Metas
+            </button>
+          </div>
+
+          <div class="calories-overview">
+            <div class="calories-ring-wrap">
+              <svg class="calories-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="50" />
+                <circle id="caloriesRingProgress" class="ring-fg" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="ring-center">
+                <span id="caloriesConsumedValue" class="ring-kcal">0</span>
+                <small>kcal</small>
+              </div>
+            </div>
+
+            <div class="calories-stats">
+              <div class="stat-row">
+                <span>Meta diária</span>
+                <strong id="caloriesGoalValue">2000 kcal</strong>
+              </div>
+              <div class="stat-row">
+                <span id="caloriesRemainingLabel">Restante</span>
+                <strong id="caloriesRemainingValue" class="text-emerald">2000 kcal</strong>
+              </div>
+              <div class="stat-row">
+                <span>Refeições hoje</span>
+                <strong id="mealsCountValue">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="macros-bars">
+            <div class="macro-item">
+              <div class="macro-label">
+                <span>Proteínas</span>
+                <span id="proteinText" class="tabular">0 / 140 g</span>
+              </div>
+              <div class="progress-track">
+                <div id="proteinBar" class="progress-fill fill-protein" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="macro-item">
+              <div class="macro-label">
+                <span>Carboidratos</span>
+                <span id="carbsText" class="tabular">0 / 220 g</span>
+              </div>
+              <div class="progress-track">
+                <div id="carbsBar" class="progress-fill fill-carbs" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="macro-item">
+              <div class="macro-label">
+                <span>Gorduras</span>
+                <span id="fatText" class="tabular">0 / 65 g</span>
+              </div>
+              <div class="progress-track">
+                <div id="fatBar" class="progress-fill fill-fat" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card de Hidratação -->
+        <article class="card water-card">
+          <div class="card-header">
+            <div>
+              <h2>Hidratação</h2>
+              <p class="card-caption">Controle diário de água</p>
+            </div>
+            <span id="waterPercentBadge" class="water-badge">0%</span>
+          </div>
+
+          <div class="water-display">
+            <div class="water-total-wrap">
+              <span class="water-drop" aria-hidden="true">💧</span>
+              <div>
+                <div class="water-total"><span id="waterTotalValue">0</span> <small>ml</small></div>
+                <div class="water-goal-sub">Meta: <span id="waterGoalValue">2500</span> ml</div>
+              </div>
+            </div>
+            <div class="progress-track progress-track-lg">
+              <div id="waterBar" class="progress-fill fill-water" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="water-quick-actions" aria-label="Atalhos rápidos de água">
+            <button type="button" class="btn btn-water" data-water-add="200">+200 ml</button>
+            <button type="button" class="btn btn-water" data-water-add="350">+350 ml</button>
+            <button type="button" class="btn btn-water" data-water-add="500">+500 ml</button>
+            <button type="button" class="btn btn-ghost-danger btn-sm" data-water-add="-200" title="Subtrair 200 ml">-200 ml</button>
+          </div>
+
+          <form id="waterCustomForm" class="water-custom-form">
+            <input
+              type="number"
+              id="waterCustomInput"
+              min="0"
+              step="50"
+              placeholder="Quantidade (ml)"
+              required
+              aria-label="Quantidade de água em ml"
+            />
+            <select id="waterModeSelect" aria-label="Modo de ajuste de água">
+              <option value="adicionar">Adicionar</option>
+              <option value="definir">Definir total</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Aplicar</button>
+          </form>
+        </article>
+      </section>
+
+      <!-- Área Principal: Diário de Refeições + Análise por Foto / Chat -->
+      <section class="workspace-grid">
+        <!-- Diário de Refeições -->
+        <article class="card diary-card">
+          <div class="card-header diary-header">
+            <div>
+              <h2>Diário de Refeições</h2>
+              <p class="card-caption">Registre manualmente ou analise uma foto para revisão</p>
+            </div>
+            <div class="diary-actions">
+              <button type="button" id="openPhotoModalBtn" class="btn btn-accent">
+                📷 Analisar Foto
+              </button>
+              <button type="button" id="openManualMealBtn" class="btn btn-primary">
+                + Nova Refeição
+              </button>
+            </div>
+          </div>
+
+          <div class="meal-filter-tabs" role="tablist" aria-label="Filtrar por tipo de refeição">
+            <button type="button" class="filter-tab active" data-filter="Todas">Todas</button>
+            <button type="button" class="filter-tab" data-filter="Café da manhã">Café da manhã</button>
+            <button type="button" class="filter-tab" data-filter="Almoço">Almoço</button>
+            <button type="button" class="filter-tab" data-filter="Jantar">Jantar</button>
+            <button type="button" class="filter-tab" data-filter="Lanche">Lanche</button>
+          </div>
+
+          <div id="mealsList" class="meals-list">
+            <p class="empty-state">Carregando refeições...</p>
+          </div>
+        </article>
+
+        <!-- Coluna Lateral: Análise Rápida de Foto + Chat de Alimentos -->
+        <aside class="side-column">
+          <!-- Card de Análise de Foto (RF02 / RF03) -->
+          <article class="card photo-card">
+            <div class="card-header">
+              <div>
+                <h2>Estimativa por Foto</h2>
+                <p class="card-caption">Envie uma foto e revise antes de salvar</p>
+              </div>
+              <span id="photoCardDemoTag" class="mini-badge mini-badge-demo">Modo Demo</span>
+            </div>
+
+            <div id="photoDropZone" class="dropzone" tabindex="0" role="button" aria-label="Selecionar ou arrastar foto da refeição">
+              <input type="file" id="photoFileInput" accept="image/*" hidden />
+              <div id="photoPlaceholder" class="dropzone-placeholder">
+                <span class="dropzone-icon" aria-hidden="true">📸</span>
+                <p><strong>Clique para importar</strong> ou arraste uma foto da refeição</p>
+                <small>JPG, PNG ou WebP • Você revisa tudo antes de salvar</small>
+              </div>
+              <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+                <img id="photoPreviewImg" alt="Pré-visualização da refeição selecionada" />
+                <button type="button" id="clearPhotoBtn" class="btn-clear-photo" title="Remover imagem">✕</button>
+              </div>
+            </div>
+
+            <div class="form-group mt-sm">
+              <label for="photoDescriptionInput">Contexto opcional (ajuda na estimativa)</label>
+              <input
+                type="text"
+                id="photoDescriptionInput"
+                placeholder="Ex.: arroz, feijão, frango grelhado..."
+                maxlength="120"
+              />
+            </div>
+
+            <div class="photo-sample-row">
+              <span class="sample-label">Testar sem foto:</span>
+              <button type="button" class="chip-btn" data-sample-desc="Prato feito arroz feijão e frango">Prato feito</button>
+              <button type="button" class="chip-btn" data-sample-desc="Café da manhã pão integral com ovos">Café c/ ovos</button>
+              <button type="button" class="chip-btn" data-sample-desc="Salada com atum e quinoa">Bowl salada</button>
+            </div>
+
+            <button type="button" id="analyzePhotoBtn" class="btn btn-accent btn-full mt-sm">
+              ✨ Estimar Nutrientes da Foto
+            </button>
+          </article>
+
+          <!-- Chat Simples de Dúvidas sobre Alimentos (RF08) -->
+          <article class="card chat-card">
+            <div class="card-header">
+              <div>
+                <h2>Chat de Alimentos</h2>
+                <p class="card-caption">Tire dúvidas rápidas sobre porções e nutrientes</p>
+              </div>
+              <span id="chatDemoTag" class="mini-badge mini-badge-demo">Modo Demo</span>
+            </div>
+
+            <div id="chatMessages" class="chat-messages" aria-live="polite">
+              <div class="chat-bubble chat-bot">
+                <p>Olá! Pergunte sobre calorias, macronutrientes ou substituições de alimentos (ex.: <em>"Quantas kcal tem 1 ovo?"</em>).</p>
+              </div>
+            </div>
+
+            <div class="chat-suggestions">
+              <button type="button" class="chip-btn" data-chat-q="Quantas calorias tem 1 ovo?">1 ovo</button>
+              <button type="button" class="chip-btn" data-chat-q="Arroz e feijão combinam nutricionalmente?">Arroz e feijão</button>
+              <button type="button" class="chip-btn" data-chat-q="Quanta água beber por dia?">Água/dia</button>
+            </div>
+
+            <form id="chatForm" class="chat-form">
+              <input
+                type="text"
+                id="chatInput"
+                placeholder="Digite sua dúvida sobre alimentos..."
+                maxlength="500"
+                required
+                aria-label="Pergunta sobre alimentos"
+              />
+              <button type="submit" id="chatSendBtn" class="btn btn-primary btn-sm">Enviar</button>
+            </form>
+          </article>
+        </aside>
+      </section>
+    </main>
+
+    <!-- Toast de feedback -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Modal: Registrar / Editar / Revisar Refeição (RF01, RF03, RF04) -->
+    <dialog id="mealModal" class="modal">
+      <form id="mealForm" class="modal-card" method="dialog">
+        <div class="modal-header">
+          <div>
+            <h3 id="mealModalTitle">Nova Refeição</h3>
+            <p id="mealModalSubtitle" class="card-caption">Preencha os dados nutricionais</p>
+          </div>
+          <button type="button" class="btn-icon modal-close" data-close-modal="mealModal" aria-label="Fechar">✕</button>
+        </div>
+
+        <div id="mealReviewBanner" class="review-banner hidden">
+          <strong id="mealReviewBannerTitle">Modo Demonstração</strong>
+          <p id="mealReviewBannerText"></p>
+        </div>
+
+        <div id="mealReviewItemsBox" class="review-items-box hidden">
+          <div class="review-items-head">
+            <span>Itens identificados (estimativa)</span>
+            <small>Ajuste os campos abaixo antes de confirmar</small>
+          </div>
+          <ul id="mealReviewItemsList" class="review-items-list"></ul>
+        </div>
+
+        <input type="hidden" id="mealIdInput" />
+        <input type="hidden" id="mealOriginInput" value="manual" />
+
+        <div class="form-grid">
+          <div class="form-group form-span-2">
+            <label for="mealNameInput">Nome da refeição *</label>
+            <input type="text" id="mealNameInput" required maxlength="100" placeholder="Ex.: Arroz, feijão e frango grelhado" />
+          </div>
+
+          <div class="form-group">
+            <label for="mealTypeInput">Tipo *</label>
+            <select id="mealTypeInput" required>
+              <option value="Café da manhã">Café da manhã</option>
+              <option value="Almoço">Almoço</option>
+              <option value="Jantar">Jantar</option>
+              <option value="Lanche">Lanche</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="mealTimeInput">Horário</label>
+            <input type="time" id="mealTimeInput" />
+          </div>
+
+          <div class="form-group">
+            <label for="mealPortionsInput">Porções *</label>
+            <input type="number" id="mealPortionsInput" min="0" step="0.5" value="1" required />
+          </div>
+
+          <div class="form-group">
+            <label for="mealCaloriesInput">Calorias (kcal) *</label>
+            <input type="number" id="mealCaloriesInput" min="0" step="1" value="0" required />
+          </div>
+
+          <div class="form-group">
+            <label for="mealProteinInput">Proteínas (g) *</label>
+            <input type="number" id="mealProteinInput" min="0" step="0.1" value="0" required />
+          </div>
+
+          <div class="form-group">
+            <label for="mealCarbsInput">Carboidratos (g) *</label>
+            <input type="number" id="mealCarbsInput" min="0" step="0.1" value="0" required />
+          </div>
+
+          <div class="form-group">
+            <label for="mealFatInput">Gorduras (g) *</label>
+            <input type="number" id="mealFatInput" min="0" step="0.1" value="0" required />
+          </div>
+
+          <div class="form-group form-span-2">
+            <label for="mealNotesInput">Observações</label>
+            <input type="text" id="mealNotesInput" maxlength="300" placeholder="Anotações opcionais sobre preparo ou porção" />
+          </div>
+        </div>
+
+        <p class="modal-disclaimer">
+          Valores negativos não são permitidos. Estimativas são aproximações e não substituem orientação clínica.
+        </p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="mealModal">Cancelar</button>
+          <button type="submit" id="mealSaveBtn" class="btn btn-primary">Salvar no Diário</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal: Editar Metas Diárias (RF05) -->
+    <dialog id="goalsModal" class="modal">
+      <form id="goalsForm" class="modal-card" method="dialog">
+        <div class="modal-header">
+          <div>
+            <h3>Metas Nutricionais Diárias</h3>
+            <p class="card-caption">Personalize seus objetivos de calorias, macros e água</p>
+          </div>
+          <button type="button" class="btn-icon modal-close" data-close-modal="goalsModal" aria-label="Fechar">✕</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group form-span-2">
+            <label for="goalCaloriesInput">Meta de Calorias (kcal) *</label>
+            <input type="number" id="goalCaloriesInput" min="0" step="10" required />
+          </div>
+          <div class="form-group">
+            <label for="goalProteinInput">Proteínas (g) *</label>
+            <input type="number" id="goalProteinInput" min="0" step="1" required />
+          </div>
+          <div class="form-group">
+            <label for="goalCarbsInput">Carboidratos (g) *</label>
+            <input type="number" id="goalCarbsInput" min="0" step="1" required />
+          </div>
+          <div class="form-group">
+            <label for="goalFatInput">Gorduras (g) *</label>
+            <input type="number" id="goalFatInput" min="0" step="1" required />
+          </div>
+          <div class="form-group">
+            <label for="goalWaterInput">Meta de Água (ml) *</label>
+            <input type="number" id="goalWaterInput" min="0" step="50" required />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="goalsModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Atualizar Metas</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal: Editar Perfil Local (RF06) -->
+    <dialog id="profileModal" class="modal">
+      <form id="profileForm" class="modal-card" method="dialog">
+        <div class="modal-header">
+          <div>
+            <h3>Perfil Local</h3>
+            <p class="card-caption">Nome, peso e avatar salvos localmente</p>
+          </div>
+          <button type="button" class="btn-icon modal-close" data-close-modal="profileModal" aria-label="Fechar">✕</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group form-span-2">
+            <label for="profileNameInput">Nome *</label>
+            <input type="text" id="profileNameInput" required maxlength="80" />
+          </div>
+
+          <div class="form-group">
+            <label for="profileWeightInput">Peso (kg) *</label>
+            <input type="number" id="profileWeightInput" min="0" step="0.1" required />
+          </div>
+
+          <div class="form-group">
+            <label for="profileAvatarInput">Avatar (emoji ou URL)</label>
+            <input type="text" id="profileAvatarInput" required maxlength="300" />
+          </div>
+
+          <div class="form-group form-span-2">
+            <span class="label-inline">Escolha rápida de avatar:</span>
+            <div class="avatar-picker">
+              <button type="button" class="avatar-choice" data-avatar="🥗">🥗</button>
+              <button type="button" class="avatar-choice" data-avatar="🏃">🏃</button>
+              <button type="button" class="avatar-choice" data-avatar="🥑">🥑</button>
+              <button type="button" class="avatar-choice" data-avatar="💪">💪</button>
+              <button type="button" class="avatar-choice" data-avatar="🍎">🍎</button>
+              <button type="button" class="avatar-choice" data-avatar="🌿">🌿</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="profileModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Perfil</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
